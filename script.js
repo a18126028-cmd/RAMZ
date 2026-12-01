@@ -116,24 +116,35 @@ async function handleReservation(event) {
         });
         if (!response.ok) throw new Error(`Server menolak pesanan (${response.status}).`);
     } catch (error) {
-        if (whatsappWindow) whatsappWindow.close();
-        alert("Pesanan belum tersimpan. Pastikan website sudah dipublikasikan dengan fungsi penyimpanan aktif, lalu coba lagi.");
+        try {
+            const localOrders = JSON.parse(localStorage.getItem("neosantaraOrders") || "[]");
+            if (Array.isArray(localOrders)) {
+                localOrders.unshift(order);
+                localStorage.setItem("neosantaraOrders", JSON.stringify(localOrders));
+            }
+        } catch (storageError) {
+            console.error("Gagal menyimpan pesanan lokal:", storageError);
+        }
+        alert("WhatsApp tetap akan dibuka, tetapi pesanan mungkin belum tercatat di dashboard admin. Silakan lanjutkan pengiriman melalui WhatsApp.");
         console.error("Gagal menyimpan pesanan:", error);
-        return;
     }
 
-    const pesan = `Halo *${branchName}*, saya ingin melakukan pemesanan/reservasi:%0A%0A` +
-        `*Nama:* ${custName}%0A` +
-        `*Menu Dipesan:* ${menuOrdered}%0A` +
-        `*Total Harga:* ${totalPrice}%0A` +
-        `*Jumlah Tamu:* ${guestCount} Orang%0A` +
-        `*Tanggal:* ${visitDate}%0A` +
-        `*Jam:* ${visitTime}%0A` +
-        `*Pembayaran:* ${paymentMethod}%0A` +
-        `*Catatan:* ${notes}%0A%0A` +
-        `Terima kasih!`;
+    const pesan = [
+        `Halo *${branchName}*, saya ingin melakukan pemesanan/reservasi:`,
+        "",
+        `*Nama:* ${custName}`,
+        `*Menu Dipesan:* ${menuOrdered}`,
+        `*Total Harga:* ${totalPrice}`,
+        `*Jumlah Tamu:* ${guestCount} Orang`,
+        `*Tanggal:* ${visitDate}`,
+        `*Jam:* ${visitTime}`,
+        `*Pembayaran:* ${paymentMethod}`,
+        `*Catatan:* ${notes}`,
+        "",
+        "Terima kasih!"
+    ].join("\n");
 
-    const waUrl = `https://wa.me/${waNumber}?text=${pesan}`;
+    const waUrl = `https://wa.me/${waNumber}?text=${encodeURIComponent(pesan)}`;
     if (whatsappWindow) {
         whatsappWindow.location.href = waUrl;
     } else {
