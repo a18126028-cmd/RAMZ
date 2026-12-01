@@ -68,7 +68,7 @@ function resetPesanan() {
 }
 
 // Kirim pesanan ke WhatsApp cabang terpilih
-function handleReservation(event) {
+async function handleReservation(event) {
     event.preventDefault();
 
     const branchData = document.getElementById("branchSelect").value.split("|");
@@ -89,7 +89,10 @@ function handleReservation(event) {
         return;
     }
 
-    // Simpan pesanan agar dapat dibaca dashboard admin pada browser yang sama.
+    // Buka tab WhatsApp langsung dari interaksi pengguna agar tidak diblokir setelah request server.
+    const whatsappWindow = window.open("about:blank", "_blank");
+
+    // Simpan pesanan di penyimpanan bersama agar pelanggan dan admin melihat data yang sama.
     const order = {
         id: `#NS-${Date.now()}`,
         nama: custName,
@@ -106,14 +109,15 @@ function handleReservation(event) {
     };
 
     try {
-        const daftarPesanan = JSON.parse(localStorage.getItem("neosantaraOrders") || "[]");
-        if (!Array.isArray(daftarPesanan)) {
-            throw new Error("Data pesanan tersimpan tidak valid.");
-        }
-        daftarPesanan.unshift(order);
-        localStorage.setItem("neosantaraOrders", JSON.stringify(daftarPesanan));
+        const response = await fetch("/api/orders", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(order)
+        });
+        if (!response.ok) throw new Error(`Server menolak pesanan (${response.status}).`);
     } catch (error) {
-        alert("Pesanan tidak dapat disimpan untuk dashboard. Coba buka website melalui server lokal dan pastikan penyimpanan browser aktif.");
+        if (whatsappWindow) whatsappWindow.close();
+        alert("Pesanan belum tersimpan. Pastikan website sudah dipublikasikan dengan fungsi penyimpanan aktif, lalu coba lagi.");
         console.error("Gagal menyimpan pesanan:", error);
         return;
     }
@@ -130,5 +134,9 @@ function handleReservation(event) {
         `Terima kasih!`;
 
     const waUrl = `https://wa.me/${waNumber}?text=${pesan}`;
-    window.open(waUrl, "_blank");
+    if (whatsappWindow) {
+        whatsappWindow.location.href = waUrl;
+    } else {
+        window.location.href = waUrl;
+    }
 }

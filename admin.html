@@ -208,7 +208,7 @@
                 </section>
                 <section class="panel orders-panel" id="pengaturan">
                     <div class="panel-heading"><h2>Pengaturan Dashboard</h2></div>
-                    <p class="order-meta">Dashboard membaca pesanan dari penyimpanan browser pada perangkat ini. Untuk melihat data yang sama, halaman pemesanan dan admin perlu dibuka pada browser serta alamat situs yang sama.</p>
+                    <p class="order-meta">Pesanan tersimpan di penyimpanan bersama website dan diperbarui otomatis setiap 15 detik.</p>
                 </section>
                 <footer class="footer">© 2026 Neosantara Management System</footer>
             </div>
@@ -217,14 +217,10 @@
 
     <script>
         const moneyFormatter = new Intl.NumberFormat('id-ID');
+        let sharedOrders = [];
+        let refreshTimer;
         function readOrders() {
-            try {
-                const orders = JSON.parse(localStorage.getItem('neosantaraOrders') || '[]');
-                return Array.isArray(orders) ? orders : [];
-            } catch (error) {
-                console.error('Data pesanan tidak dapat dibaca:', error);
-                return [];
-            }
+            return sharedOrders;
         }
 
         function parseMoney(value) {
@@ -248,23 +244,44 @@
             return `Rp ${moneyFormatter.format(value || 0)}`;
         }
 
-        function checkAdminLogin(event) {
+        async function checkAdminLogin(event) {
             event.preventDefault();
             const password = document.getElementById('adminPassword').value;
-            if (password !== 'neosantra123') {
-                document.getElementById('loginError').style.display = 'block';
-                return;
+            const error = document.getElementById('loginError');
+            error.textContent = 'Kata sandi salah atau server belum siap. Silakan coba lagi.';
+            try {
+                const response = await fetch('/api/orders', { headers: { 'X-Admin-Password': password } });
+                if (response.status === 401) throw new Error('Kata sandi admin salah.');
+                if (!response.ok) throw new Error('Server data pesanan belum siap.');
+                sessionStorage.setItem('neosantaraAdminPassword', password);
+                error.style.display = 'none';
+                document.getElementById('adminLoginBox').style.display = 'none';
+                document.getElementById('adminDashboardContent').style.display = 'block';
+                document.getElementById('adminPassword').value = '';
+                document.getElementById('todayLabel').textContent = new Date().toLocaleDateString('id-ID', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+                await loadOrdersToTable();
+                clearInterval(refreshTimer);
+                refreshTimer = setInterval(loadOrdersToTable, 15000);
+            } catch (loginError) {
+                error.textContent = loginError.message;
+                error.style.display = 'block';
             }
-            document.getElementById('loginError').style.display = 'none';
-            document.getElementById('adminLoginBox').style.display = 'none';
-            document.getElementById('adminDashboardContent').style.display = 'block';
-            document.getElementById('adminPassword').value = '';
-            document.getElementById('todayLabel').textContent = new Date().toLocaleDateString('id-ID', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
-            loadOrdersToTable();
         }
 
-        function loadOrdersToTable() {
-            const orders = readOrders();
+        async function loadOrdersToTable() {
+            let orders;
+            try {
+                const response = await fetch('/api/orders', { headers: { 'X-Admin-Password': sessionStorage.getItem('neosantaraAdminPassword') || '' }, cache: 'no-store' });
+                if (!response.ok) throw new Error(response.status === 401 ? 'Sesi admin berakhir. Silakan masuk kembali.' : 'Gagal mengambil data pesanan dari server.');
+                orders = await response.json();
+                if (!Array.isArray(orders)) throw new Error('Format data dari server tidak valid.');
+                sharedOrders = orders;
+            } catch (error) {
+                console.error('Gagal memuat pesanan:', error);
+                const body = document.getElementById('adminOrderTable');
+                body.innerHTML = `<tr><td class="empty" colspan="10">${error.message}</td></tr>`;
+                return;
+            }
             const today = new Date();
             const todaysOrders = orders.filter(order => {
                 const date = orderDate(order);
@@ -501,6 +518,8 @@
         }
 
         function logoutAdmin() {
+            clearInterval(refreshTimer);
+            sessionStorage.removeItem('neosantaraAdminPassword');
             document.getElementById('adminDashboardContent').style.display = 'none';
             document.getElementById('adminLoginBox').style.display = 'grid';
         }
@@ -511,9 +530,12 @@
             link.classList.add('active');
             if (window.innerWidth <= 650) document.getElementById('sidebar').classList.remove('open');
         }));
-        window.addEventListener('storage', event => {
-            if ((event.key === 'neosantaraOrders' || event.key === null) && document.getElementById('adminDashboardContent').style.display === 'block') loadOrdersToTable();
-        });
+        if (sessionStorage.getItem('neosantaraAdminPassword')) {
+            document.getElementById('adminLoginBox').style.display = 'none';
+            document.getElementById('adminDashboardContent').style.display = 'block';
+            loadOrdersToTable();
+            refreshTimer = setInterval(loadOrdersToTable, 15000);
+        }
         window.addEventListener('resize', () => {
             if (document.getElementById('adminDashboardContent').style.display === 'block') renderChart(readOrders());
         });
