@@ -1,0 +1,687 @@
+:root {
+    --primary-green: #12261c;
+    --secondary-green: #1c3829;
+    --accent-gold: #c69c53;
+    --accent-gold-hover: #b0863e;
+    --bg-cream: #f8f7f3;
+    --text-dark: #222222;
+    --text-muted: #666666;
+}
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+html {
+    scroll-behavior: smooth;
+    overflow-x: hidden;
+    width: 100%;
+}
+
+body {
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    color: var(--text-dark);
+    background-color: #ffffff;
+    line-height: 1.6;
+    overflow-x: hidden;
+    width: 100%;
+}
+
+h1, h2, h3, h4 {
+    font-family: 'Playfair Display', serif;
+}
+
+.container {
+    width: 100%;
+    max-width: 1140px;
+    margin: 0 auto;
+    padding: 0 20px;
+}
+
+.text-center { text-align: center; }
+.text-white { color: #ffffff; }
+.bg-cream { background-color: var(--bg-cream); }
+.bg-dark-green { background-color: var(--primary-green); }
+.section-padding { padding: 70px 0; }
+
+/* Latar lembut bermotif batik untuk bagian halaman yang sebelumnya putih polos */
+#tentang,
+#ulasan,
+#cabang {
+    background-color: #faf8f2;
+    background-image: linear-gradient(rgba(250, 248, 242, .94), rgba(250, 248, 242, .94)), url("batik-neosantara.svg");
+    background-size: cover, 128px 128px;
+    background-repeat: no-repeat, repeat;
+}
+
+/* Pemutar TikTok mengambang, baru dimuat saat pengunjung membukanya */
+.tiktok-music-widget {
+    position: fixed;
+    right: 18px;
+    bottom: 18px;
+    z-index: 1200;
+    font-family: 'Plus Jakarta Sans', sans-serif;
+}
+
+.tiktok-music-widget summary {
+    list-style: none;
+    cursor: pointer;
+    padding: 12px 18px;
+    border: 1px solid rgba(201, 156, 75, .75);
+    border-radius: 999px;
+    color: #fff;
+    background: linear-gradient(135deg, #174d35, #103b29);
+    box-shadow: 0 6px 20px rgba(0, 0, 0, .22);
+    font-size: 13px;
+    font-weight: 700;
+}
+
+.tiktok-music-widget summary::-webkit-details-marker { display: none; }
+.tiktok-music-widget summary::before { content: '♫'; color: #e0bd70; margin-right: 8px; font-size: 16px; }
+.tiktok-music-widget[open] summary { border-radius: 14px 14px 0 0; }
+
+.tiktok-music-panel {
+    position: absolute;
+    right: 0;
+    bottom: 100%;
+    width: min(350px, calc(100vw - 28px));
+    padding: 14px;
+    border: 1px solid #e4ddce;
+    border-radius: 14px 14px 0 14px;
+    background: #fffdf8;
+    box-shadow: 0 12px 35px rgba(0, 0, 0, .22);
+}
+
+.tiktok-music-panel p { margin: 0 0 10px; color: var(--primary-green); font-size: 13px; font-weight: 700; }
+.tiktok-music-panel iframe { display: block; width: 100%; height: min(500px, 65vh); border: 0; border-radius: 10px; background: #f3f1ea; }
+.tiktok-music-panel a { display: inline-block; margin-top: 10px; color: var(--primary-green); font-size: 12px; font-weight: 600; }
+
+@media (max-width: 600px) {
+    .tiktok-music-widget { right: 12px; bottom: 12px; }
+    .tiktok-music-widget summary { padding: 11px 15px; font-size: 12px; }
+    .tiktok-music-panel { width: min(330px, calc(100vw - 24px)); padding: 10px; }
+    .tiktok-music-panel iframe { height: min(440px, 60vh); }
+}
+
+/* Header & Navigasi */
+header {
+    background-color: var(--primary-green);
+    padding: 14px 0;
+    position: sticky;
+    top: 0;
+    z-index: 1000;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.2);
+    width: 100%;
+}
+
+.nav-container {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.brand-logo-img {
+    height: 48px;
+    width: auto;
+    border-radius: 50%;
+    border: 2px solid var(--accent-gold);
+}
+
+.nav-links {
+    display: flex;
+    list-style: none;
+    gap: 28px;
+}
+
+.nav-links a {
+    color: #ffffff;
+    text-decoration: none;
+    font-size: 0.95rem;
+    font-weight: 500;
+    transition: color 0.3s;
+}
+
+.nav-links a:hover {
+    color: var(--accent-gold);
+}
+
+.btn-gold {
+    background-color: var(--accent-gold);
+    color: #ffffff;
+    padding: 10px 22px;
+    border-radius: 30px;
+    text-decoration: none;
+    font-weight: 600;
+    font-size: 0.9rem;
+    transition: background 0.3s;
+    display: inline-block;
+}
+
+.btn-gold:hover {
+    background-color: var(--accent-gold-hover);
+}
+
+/* Hero Section */
+.hero {
+    background: linear-gradient(rgba(18, 38, 28, 0.78), rgba(18, 38, 28, 0.85)), url('NOESANTARA.png') center 30% / cover no-repeat;
+    color: #ffffff;
+    text-align: center;
+    padding: 110px 20px;
+}
+
+.hero-subtitle {
+    color: var(--accent-gold);
+    letter-spacing: 3px;
+    font-size: 0.85rem;
+    font-weight: 700;
+    display: block;
+    margin-bottom: 12px;
+}
+
+.hero h1 {
+    font-size: 3rem;
+    color: var(--accent-gold);
+    max-width: 750px;
+    margin: 0 auto 18px;
+    line-height: 1.2;
+}
+
+.hero p {
+    max-width: 600px;
+    margin: 0 auto 30px;
+    font-size: 1.05rem;
+    color: #e0e0e0;
+}
+
+/* Section Headers */
+.section-tag {
+    color: var(--accent-gold);
+    font-size: 0.8rem;
+    font-weight: 700;
+    letter-spacing: 2px;
+    display: block;
+    margin-bottom: 8px;
+}
+
+.section-title {
+    font-size: 2.3rem;
+    color: var(--primary-green);
+    margin-bottom: 16px;
+}
+
+.bg-dark-green .section-title {
+    color: #ffffff;
+}
+
+.section-desc {
+    color: var(--text-muted);
+    max-width: 650px;
+    margin: 0 auto 40px;
+}
+
+/* Menu Tabs */
+.menu-tabs {
+    display: flex;
+    justify-content: center;
+    gap: 12px;
+    margin-bottom: 35px;
+    flex-wrap: wrap;
+}
+
+.tab-btn {
+    padding: 10px 26px;
+    border: 2px solid var(--accent-gold);
+    background: transparent;
+    color: var(--primary-green);
+    border-radius: 30px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.3s;
+}
+
+.tab-btn.active, .tab-btn:hover {
+    background-color: var(--accent-gold);
+    color: #ffffff;
+}
+
+.menu-category {
+    display: none;
+}
+
+.menu-category.active {
+    display: block;
+}
+
+/* Menu Grid (Desktop 3 Kolom) */
+.menu-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 24px;
+}
+
+.menu-card {
+    background: #ffffff;
+    border-radius: 12px;
+    overflow: hidden;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.06);
+    transition: transform 0.3s;
+}
+
+.menu-card:hover {
+    transform: translateY(-4px);
+}
+
+.img-wrapper {
+    position: relative;
+    width: 100%;
+    height: 220px;
+    overflow: hidden;
+}
+
+.menu-img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center;
+}
+
+.btn-plus-img, .btn-minus-img {
+    position: absolute;
+    bottom: 10px;
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    border: 2px solid #ffffff;
+    color: #ffffff;
+    font-size: 1.2rem;
+    font-weight: bold;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.3);
+}
+
+.btn-plus-img {
+    right: 10px;
+    background-color: var(--accent-gold);
+}
+
+.btn-minus-img {
+    right: 50px;
+    background-color: #b94a48;
+}
+
+.menu-info {
+    padding: 18px;
+}
+
+.menu-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 10px;
+    margin-bottom: 8px;
+}
+
+.menu-title {
+    font-size: 1.05rem;
+    color: var(--primary-green);
+}
+
+.menu-price {
+    font-weight: 700;
+    color: var(--accent-gold);
+    white-space: nowrap;
+}
+
+.menu-desc {
+    font-size: 0.85rem;
+    color: var(--text-muted);
+}
+
+/* Cabang Grid (Desktop 3 Kolom) */
+.cabang-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 24px;
+}
+
+.cabang-card {
+    background: #ffffff;
+    border: 1px solid #eeeeee;
+    border-radius: 12px;
+    padding: 20px;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+}
+
+.cabang-card h3 {
+    font-size: 1.15rem;
+    color: var(--primary-green);
+    margin-bottom: 8px;
+}
+
+.cabang-card p {
+    font-size: 0.85rem;
+    color: var(--text-muted);
+    margin-bottom: 14px;
+}
+
+.map-container {
+    width: 100%;
+    margin-bottom: 14px;
+    border-radius: 8px;
+    overflow: hidden;
+}
+
+.map-container iframe {
+    width: 100%;
+    height: 180px;
+    border: 0;
+    display: block;
+}
+
+.btn-wa {
+    display: block;
+    text-align: center;
+    background-color: #25d366;
+    color: #ffffff;
+    padding: 10px;
+    border-radius: 8px;
+    text-decoration: none;
+    font-weight: 600;
+    font-size: 0.9rem;
+}
+
+/* Reservasi Form */
+.form-box {
+    background: #ffffff;
+    max-width: 700px;
+    margin: 30px auto 0;
+    padding: 35px;
+    border-radius: 16px;
+}
+
+.form-group {
+    margin-bottom: 18px;
+}
+
+.form-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+}
+
+.form-group label {
+    display: block;
+    font-weight: 600;
+    font-size: 0.9rem;
+    margin-bottom: 6px;
+    color: var(--primary-green);
+}
+
+.form-group input,
+.form-group select,
+.form-group textarea {
+    width: 100%;
+    padding: 12px;
+    border: 1px solid #cccccc;
+    border-radius: 8px;
+    font-family: inherit;
+    font-size: 0.95rem;
+}
+
+.form-buttons {
+    display: flex;
+    gap: 12px;
+    margin-top: 20px;
+}
+
+.btn-reset {
+    background-color: #b94a48;
+    color: #ffffff;
+    border: none;
+    padding: 14px 20px;
+    border-radius: 8px;
+    font-weight: 600;
+    cursor: pointer;
+    flex: 1;
+}
+
+.btn-submit {
+    background-color: var(--accent-gold);
+    color: #ffffff;
+    border: none;
+    padding: 14px 20px;
+    border-radius: 8px;
+    font-weight: 600;
+    cursor: pointer;
+    flex: 2;
+}
+
+/* Footer */
+footer {
+    background-color: #0d1c14;
+    color: #cccccc;
+    padding: 50px 0 25px;
+}
+
+.footer-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 30px;
+    margin-bottom: 30px;
+}
+
+.footer-col h4 {
+    color: var(--accent-gold);
+    margin-bottom: 12px;
+    font-size: 1.1rem;
+}
+
+.btn-ig-footer {
+    display: inline-block;
+    margin-top: 10px;
+    color: var(--accent-gold);
+    font-weight: 700;
+    text-decoration: none;
+    border: 1px solid var(--accent-gold);
+    padding: 6px 16px;
+    border-radius: 20px;
+}
+
+.copyright {
+    text-align: center;
+    border-top: 1px solid #1f362a;
+    padding-top: 20px;
+    font-size: 0.85rem;
+}
+
+/* =========================================================
+   TAMPILAN KHUSUS HP (PAS LAYAR, MENU 3 KOLOM, CABANG 2 KOLOM)
+   ========================================================= */
+@media (max-width: 768px) {
+    html, body {
+        width: 100% !important;
+        max-width: 100vw !important;
+        overflow-x: hidden !important;
+    }
+
+    .container {
+        width: 100% !important;
+        max-width: 100% !important;
+        padding-left: 14px !important;
+        padding-right: 14px !important;
+    }
+
+    /* Header HP */
+    .nav-links {
+        display: none !important;
+    }
+
+    .brand-logo-img {
+        height: 38px;
+    }
+
+    .nav-container .btn-gold {
+        padding: 7px 14px;
+        font-size: 0.8rem;
+    }
+
+    /* Hero HP */
+    .hero {
+        padding: 70px 15px;
+    }
+
+    .hero h1 {
+        font-size: 1.9rem;
+    }
+
+    .section-title {
+        font-size: 1.65rem;
+    }
+
+    /* Ballroom, paket acara, dan ulasan tetap tampil dua kolom di HP */
+    .ballroom-grid,
+    .review-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+        gap: 10px !important;
+    }
+
+    .ballroom-card,
+    .review-card {
+        padding: 14px !important;
+        overflow-wrap: anywhere;
+    }
+
+    .ballroom-card h3 {
+        font-size: 0.95rem;
+        line-height: 1.3;
+    }
+
+    .ballroom-card p,
+    .review-card p {
+        font-size: 0.75rem !important;
+        line-height: 1.45;
+    }
+
+    /* Menu Tabs HP */
+    .menu-tabs {
+        gap: 6px;
+    }
+
+    .tab-btn {
+        padding: 8px 14px;
+        font-size: 0.78rem;
+    }
+
+    /* MENU GRID: 3 KOLOM PROPORSIONAL DI HP */
+    .menu-grid {
+        grid-template-columns: repeat(3, 1fr) !important;
+        gap: 8px !important;
+    }
+
+    .menu-card {
+        border-radius: 8px;
+    }
+
+    .img-wrapper {
+        height: auto !important;
+        aspect-ratio: 1 / 1 !important;
+    }
+
+    .menu-info {
+        padding: 6px;
+    }
+
+    .menu-header {
+        flex-direction: column;
+        gap: 2px;
+        margin-bottom: 0;
+    }
+
+    .menu-title {
+        font-size: 0.68rem;
+        line-height: 1.2;
+    }
+
+    .menu-price {
+        font-size: 0.68rem;
+    }
+
+    .menu-desc {
+        display: none;
+    }
+
+    .btn-plus-img {
+        width: 24px;
+        height: 24px;
+        font-size: 0.95rem;
+        bottom: 5px;
+        right: 5px;
+    }
+
+    .btn-minus-img {
+        width: 24px;
+        height: 24px;
+        font-size: 0.95rem;
+        bottom: 5px;
+        right: 33px;
+    }
+
+    /* CABANG GRID: 2 KOLOM UKURAN SEDANG DI HP */
+    .cabang-grid {
+        grid-template-columns: repeat(2, 1fr) !important;
+        gap: 12px !important;
+    }
+
+    .cabang-card {
+        padding: 12px;
+    }
+
+    .cabang-card h3 {
+        font-size: 0.88rem;
+        line-height: 1.25;
+    }
+
+    .cabang-card p {
+        font-size: 0.72rem;
+        line-height: 1.35;
+        margin-bottom: 10px;
+    }
+
+    .map-container iframe {
+        height: 135px !important; /* Ukuran sedang & jelas */
+    }
+
+    .btn-wa {
+        font-size: 0.75rem;
+        padding: 8px 6px;
+    }
+
+    /* Form Reservasi HP */
+    .form-box {
+        padding: 20px 16px;
+    }
+
+    .form-row {
+        grid-template-columns: 1fr;
+        gap: 0;
+    }
+
+    .form-buttons {
+        flex-direction: column;
+    }
+
+    /* Footer HP */
+    .footer-grid {
+        grid-template-columns: 1fr;
+        gap: 20px;
+        text-align: center;
+    }
+}

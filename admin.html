@@ -1,0 +1,522 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard Admin - Neosantara</title>
+    <style>
+        :root { --green: #174d35; --green-dark: #103b29; --green-soft: #e9f2e8; --gold: #c99c4b; --cream: #f8f5ee; --ink: #20231f; --muted: #777b74; --line: #ecebe5; }
+        * { box-sizing: border-box; }
+        body { margin: 0; min-height: 100vh; background: var(--cream); color: var(--ink); font-family: "Segoe UI", Arial, sans-serif; }
+        button, input { font: inherit; }
+        .login-screen { min-height: 100vh; display: grid; place-items: center; padding: 24px; background-color: #07523a; background-image: linear-gradient(135deg, #073d2bb8, #07523a66), url("batik-neosantara.svg"), linear-gradient(135deg, #063b2a, #14734b); background-size: cover, 128px 128px, cover; background-repeat: no-repeat, repeat, no-repeat; }
+        .login-card { width: min(100%, 390px); padding: 34px; background: #fffdf8; border-radius: 20px; text-align: center; box-shadow: 0 24px 70px #071d1480; }
+        .login-logo { width: 138px; height: 138px; object-fit: contain; border-radius: 14px; margin-bottom: 8px; }
+        .login-card h1 { margin: 8px 0; color: var(--green-dark); font-size: 25px; }
+        .login-card p { color: var(--muted); margin: 0 0 22px; }
+        .login-card input { width: 100%; padding: 13px 14px; border: 1px solid #deded6; border-radius: 10px; margin-bottom: 12px; }
+        .login-card button { width: 100%; border: 0; padding: 13px; border-radius: 10px; background: var(--green); color: white; font-weight: 700; cursor: pointer; }
+        #loginError { display: none; color: #b64235; font-size: 13px; margin: 12px 0 0; }
+        #adminDashboardContent { min-height: 100vh; display: none; background-color: #f8f5ee; background-image: linear-gradient(#f8f5eee8, #f8f5eee8), url("batik-neosantara.svg"); background-size: cover, 128px 128px; background-repeat: no-repeat, repeat; background-attachment: fixed; }
+        .sidebar { position: fixed; inset: 0 auto 0 0; width: 238px; display: flex; flex-direction: column; padding: 22px 14px; background-color: #0c4b34; background-image: linear-gradient(155deg, #12563dbc, #082f24dd), url("batik-neosantara.svg"), linear-gradient(155deg, #1e6345 0%, #174d35 48%, #0d3428 100%); background-size: cover, 128px 128px, cover; background-repeat: no-repeat, repeat, no-repeat; color: white; z-index: 3; overflow: hidden; border-right: 1px solid #d0ae6b66; box-shadow: 8px 0 28px #0b291a18; }
+        .sidebar::before { content: ""; position: absolute; inset: 0; pointer-events: none; background: radial-gradient(ellipse at 15% 100%, #b58a4730, transparent 42%); }
+        .sidebar > * { position: relative; z-index: 1; }
+        .brand { background: #fffdf8; border-radius: 14px; padding: 10px; margin: 0 4px 26px; text-align: center; }
+        .brand img { width: 100%; max-height: 126px; object-fit: contain; display: block; }
+        .nav-label { margin: 12px 12px 8px; color: #c0d6c6; font-size: 11px; letter-spacing: 1.5px; text-transform: uppercase; }
+        .nav-link { display: flex; align-items: center; gap: 13px; color: #edf4ee; text-decoration: none; padding: 12px 13px; margin: 3px 0; border-radius: 10px; font-size: 14px; }
+        .nav-link:hover, .nav-link.active { background: linear-gradient(90deg, #ffffff27, #ffffff10); color: #fff; box-shadow: inset 3px 0 #d8b56e, 0 4px 12px #09271922; }
+        .nav-icon { width: 22px; text-align: center; font-size: 18px; }
+        .sidebar-bottom { margin-top: auto; }
+        .main { margin-left: 238px; padding: 24px clamp(18px, 3vw, 42px) 38px; }
+        .topbar { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 8px 0 23px; border-bottom: 1px solid #e5e4dc; }
+        .heading { display: flex; align-items: center; gap: 15px; }
+        .menu-toggle { display: none; border: 0; background: transparent; color: var(--green); font-size: 25px; cursor: pointer; }
+        .topbar h1 { font-size: 25px; margin: 0; color: #202720; }
+        .topbar p { margin: 4px 0 0; font-size: 13px; color: var(--muted); }
+        .profile { color: #465247; font-size: 14px; font-weight: 600; }
+        .page-content { max-width: 1500px; margin: 0 auto; }
+        .section-title { margin: 25px 0 13px; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+        .section-title h2 { font-size: 17px; margin: 0; }
+        .section-title small { color: var(--muted); }
+        .stats-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 15px; }
+        .stat-card, .panel { background: #fff; border: 1px solid #f0eee8; border-radius: 15px; box-shadow: 0 5px 18px #1d2d1710; }
+        .stat-card { padding: 18px; display: flex; align-items: center; gap: 14px; min-width: 0; }
+        .stat-icon { flex: 0 0 48px; height: 48px; display: grid; place-items: center; border-radius: 50%; background: var(--green-soft); color: var(--green); font-size: 22px; }
+        .stat-card:nth-child(even) .stat-icon { background: #f7eedc; color: #b28535; }
+        .stat-label { color: #656a63; font-size: 12px; }
+        .stat-value { margin-top: 5px; font-size: clamp(18px, 2vw, 25px); font-weight: 750; letter-spacing: -.4px; overflow-wrap: anywhere; }
+        .dashboard-grid { display: grid; grid-template-columns: minmax(0, 1.55fr) minmax(310px, 1fr); gap: 16px; }
+        .panel { padding: 19px; min-width: 0; }
+        .panel-heading { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 14px; }
+        .panel-heading h2 { margin: 0; font-size: 16px; }
+        .panel-heading a, .text-button { border: 0; background: transparent; color: var(--green); font-size: 12px; font-weight: 700; text-decoration: none; cursor: pointer; }
+        .chart-wrap { position: relative; height: 255px; }
+        #salesChart { width: 100%; height: 100%; display: block; }
+        .chart-empty { position: absolute; inset: 0; display: grid; place-items: center; color: var(--muted); font-size: 13px; pointer-events: none; }
+        .recent-list { display: grid; }
+        .order-item { display: grid; grid-template-columns: 38px minmax(0, 1fr) auto; align-items: center; gap: 10px; padding: 11px 0; border-bottom: 1px solid var(--line); }
+        .order-item:last-child { border-bottom: 0; }
+        .order-icon { height: 36px; width: 36px; display: grid; place-items: center; background: var(--green-soft); border-radius: 50%; color: var(--green); }
+        .order-name { font-size: 13px; font-weight: 700; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+        .order-meta { margin-top: 4px; color: var(--muted); font-size: 11px; }
+        .status { padding: 6px 9px; border-radius: 20px; background: #fff2d8; color: #a56b08; font-size: 10px; font-weight: 700; white-space: nowrap; }
+        .status.selesai { background: #e6f3e6; color: #367b45; }
+        .status.menunggu { background: #e3f3fa; color: #2580a2; }
+        .lower-grid { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(300px, .9fr); gap: 16px; margin-top: 16px; }
+        .favorites { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+        .favorite { padding: 13px 10px; background: #f2f6ed; border-radius: 11px; min-width: 0; }
+        .favorite-icon { font-size: 22px; }
+        .favorite-name { margin-top: 9px; font-size: 12px; font-weight: 700; overflow-wrap: anywhere; }
+        .favorite-count { margin-top: 4px; color: var(--muted); font-size: 11px; }
+        .quick-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+        .quick-action { min-height: 86px; padding: 14px; border: 0; border-radius: 11px; background: #edf4e8; color: var(--green); text-decoration: none; display: flex; flex-direction: column; justify-content: center; gap: 7px; font-size: 12px; font-weight: 700; cursor: pointer; }
+        .quick-action span:first-child { font-size: 21px; }
+        .orders-panel { margin-top: 16px; }
+        .table-scroll { overflow-x: auto; }
+        table { width: 100%; border-collapse: collapse; min-width: 760px; font-size: 12px; text-align: left; }
+        th { padding: 11px 10px; color: #657166; background: #f8f8f4; font-weight: 700; }
+        td { padding: 12px 10px; border-bottom: 1px solid var(--line); vertical-align: top; }
+        .empty { padding: 25px; text-align: center; color: var(--muted); }
+        .footer { text-align: center; padding: 22px 0 0; color: #85877f; font-size: 11px; }
+        @media(max-width: 1080px) { .sidebar { width: 205px; } .main { margin-left: 205px; } .stats-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } .dashboard-grid, .lower-grid { grid-template-columns: 1fr; } }
+        @media(max-width: 650px) {
+            .sidebar { width: 238px; transform: translateX(-100%); transition: transform .2s ease; box-shadow: 15px 0 35px #0002; }
+            .sidebar.open { transform: translateX(0); }
+            .main { margin-left: 0; padding: 15px 13px 26px; }
+            .topbar { padding: 5px 0 16px; }
+            .menu-toggle { display: inline-block; }
+            .topbar h1 { font-size: 21px; }
+            .profile { font-size: 12px; }
+            .stats-grid { gap: 9px; }
+            .stat-card { padding: 12px 10px; gap: 9px; }
+            .stat-icon { flex-basis: 36px; height: 36px; font-size: 17px; }
+            .stat-label { font-size: 10px; }
+            .stat-value { font-size: 17px; }
+            .panel { padding: 14px; }
+            .chart-wrap { height: 210px; }
+            .favorites { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+            .order-item { grid-template-columns: 34px minmax(0, 1fr); gap: 8px; }
+            .order-item > .status { grid-column: 2; justify-self: start; }
+            #pesanan .table-scroll { overflow: visible; }
+            #pesanan table { display: block; min-width: 0; }
+            #pesanan thead { display: none; }
+            #adminOrderTable { display: grid; gap: 10px; }
+            #adminOrderTable tr { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); padding: 7px; border: 1px solid var(--line); border-radius: 11px; }
+            #adminOrderTable td { display: flex; flex-direction: column; gap: 3px; min-width: 0; padding: 8px 6px; border: 0; font-size: 11px; overflow-wrap: anywhere; }
+            #adminOrderTable td::before { content: attr(data-label); color: var(--muted); font-size: 9px; font-weight: 700; text-transform: uppercase; letter-spacing: .35px; }
+            #adminOrderTable td[colspan] { display: block; grid-column: 1 / -1; text-align: center; }
+            #pelanggan table { min-width: 0 !important; }
+            #pelanggan th, #pelanggan td { padding: 10px 7px; }
+            .section-title { margin-top: 20px; }
+        }
+    </style>
+</head>
+<body>
+    <section id="adminLoginBox" class="login-screen">
+        <form class="login-card" onsubmit="checkAdminLogin(event)">
+            <img class="login-logo" src="logo.jpeg" alt="Logo Neosantara">
+            <h1>Dashboard Admin</h1>
+            <p>Masuk untuk melihat aktivitas restoran.</p>
+            <input type="password" id="adminPassword" placeholder="Kata sandi admin" autocomplete="current-password" required>
+            <button type="submit">Masuk Dashboard</button>
+            <p id="loginError">Kata sandi salah. Silakan coba lagi.</p>
+        </form>
+    </section>
+
+    <div id="adminDashboardContent">
+        <aside class="sidebar" id="sidebar">
+            <div class="brand"><img src="logo.jpeg" alt="Neosantara Traditional Food"></div>
+            <span class="nav-label">Menu utama</span>
+            <a class="nav-link active" href="#dashboard"><span class="nav-icon">⌂</span>Dashboard</a>
+            <a class="nav-link" href="#menu-favorit"><span class="nav-icon">♨</span>Menu Favorit</a>
+            <a class="nav-link" href="#pesanan"><span class="nav-icon">▣</span>Pesanan</a>
+            <a class="nav-link" href="#pelanggan"><span class="nav-icon">♙</span>Pelanggan</a>
+            <a class="nav-link" href="#meja"><span class="nav-icon">▤</span>Meja & Reservasi</a>
+            <a class="nav-link" href="#laporan"><span class="nav-icon">▥</span>Laporan</a>
+            <a class="nav-link" href="#pengaturan"><span class="nav-icon">⚙</span>Pengaturan</a>
+            <div class="sidebar-bottom">
+                <a class="nav-link" href="index.html"><span class="nav-icon">↩</span>Kembali ke Website</a>
+                <a class="nav-link" href="#logout" onclick="logoutAdmin(); return false;"><span class="nav-icon">⇥</span>Keluar</a>
+            </div>
+        </aside>
+
+        <main class="main" id="dashboard">
+            <header class="topbar">
+                <div class="heading">
+                    <button class="menu-toggle" onclick="toggleSidebar()" aria-label="Buka menu">☰</button>
+                    <div><h1>Dashboard</h1><p>Ringkasan aktivitas pesanan NEOSANTARA</p></div>
+                </div>
+                <div class="profile">🟢 Admin</div>
+            </header>
+
+            <div class="page-content">
+                <div class="section-title"><h2>Ringkasan</h2><small id="todayLabel"></small></div>
+                <section class="stats-grid" aria-label="Ringkasan pesanan">
+                    <article class="stat-card"><div class="stat-icon">▣</div><div><div class="stat-label">Total Pesanan Hari Ini</div><div class="stat-value" id="todayOrders">0</div></div></article>
+                    <article class="stat-card"><div class="stat-icon">♨</div><div><div class="stat-label">Pendapatan Hari Ini</div><div class="stat-value" id="todayRevenue">Rp 0</div></div></article>
+                    <article class="stat-card"><div class="stat-icon">♙</div><div><div class="stat-label">Jumlah Pelanggan</div><div class="stat-value" id="customerCount">0</div></div></article>
+                    <article class="stat-card"><div class="stat-icon">◷</div><div><div class="stat-label">Pesanan Diproses</div><div class="stat-value" id="processingOrders">0</div></div></article>
+                </section>
+
+                <div class="section-title"><h2>Aktivitas Restoran</h2><small>Data dari pesanan tersimpan</small></div>
+                <section class="dashboard-grid">
+                    <article class="panel" id="laporan">
+                        <div class="panel-heading"><h2>▥　Grafik Pendapatan 7 Hari</h2></div>
+                        <div class="chart-wrap"><canvas id="salesChart" aria-label="Grafik pendapatan selama tujuh hari"></canvas><div id="chartEmpty" class="chart-empty">Grafik akan muncul setelah pesanan tercatat.</div></div>
+                    </article>
+                    <article class="panel">
+                        <div class="panel-heading"><h2>▣　Pesanan Terbaru</h2><a href="#pesanan">Lihat semua ↓</a></div>
+                        <div class="recent-list" id="recentOrders"></div>
+                    </article>
+                </section>
+
+                <section class="lower-grid">
+                    <article class="panel" id="menu-favorit">
+                        <div class="panel-heading"><h2>★　Menu Favorit</h2></div>
+                        <div class="favorites" id="favoriteMenus"></div>
+                    </article>
+                    <article class="panel" id="aksi-cepat">
+                        <div class="panel-heading"><h2>⚡　Aksi Cepat</h2></div>
+                        <div class="quick-grid">
+                            <a class="quick-action" href="index.html#menu"><span>♨</span><span>Kelola Menu</span></a>
+                            <a class="quick-action" href="#pesanan"><span>▣</span><span>Kelola Pesanan</span></a>
+                            <a class="quick-action" href="#meja"><span>▤</span><span>Meja & Reservasi</span></a>
+                            <button class="quick-action" onclick="exportOrders()"><span>⇩</span><span>Unduh Laporan</span></button>
+                        </div>
+                    </article>
+                </section>
+
+                <section class="panel orders-panel" id="pelanggan">
+                    <div class="panel-heading"><h2>Data Pelanggan</h2></div>
+                    <div class="table-scroll"><table style="min-width: 360px;">
+                        <thead><tr><th>Nama Pelanggan</th><th>Jumlah Pesanan</th></tr></thead>
+                        <tbody id="customerTable"></tbody>
+                    </table></div>
+                </section>
+
+                <section class="panel orders-panel" id="pesanan">
+                    <div class="panel-heading"><h2>Daftar Pesanan</h2><button class="text-button" onclick="loadOrdersToTable()">↻　Perbarui</button></div>
+                    <div class="table-scroll"><table>
+                        <thead><tr><th>ID Pesanan</th><th>Nama</th><th>Cabang</th><th>Menu</th><th>Total</th><th>Pembayaran</th><th>Tamu</th><th>Tanggal / Jam</th><th>Catatan</th><th>Status</th></tr></thead>
+                        <tbody id="adminOrderTable"></tbody>
+                    </table></div>
+                </section>
+                <section class="panel orders-panel" id="meja">
+                    <div class="panel-heading"><h2>Meja & Reservasi</h2></div>
+                    <p class="empty" id="reservationSummary">Data reservasi akan mengikuti pesanan yang masuk.</p>
+                </section>
+                <section class="panel orders-panel" id="pengaturan">
+                    <div class="panel-heading"><h2>Pengaturan Dashboard</h2></div>
+                    <p class="order-meta">Dashboard membaca pesanan dari penyimpanan browser pada perangkat ini. Untuk melihat data yang sama, halaman pemesanan dan admin perlu dibuka pada browser serta alamat situs yang sama.</p>
+                </section>
+                <footer class="footer">© 2026 Neosantara Management System</footer>
+            </div>
+        </main>
+    </div>
+
+    <script>
+        const moneyFormatter = new Intl.NumberFormat('id-ID');
+        function readOrders() {
+            try {
+                const orders = JSON.parse(localStorage.getItem('neosantaraOrders') || '[]');
+                return Array.isArray(orders) ? orders : [];
+            } catch (error) {
+                console.error('Data pesanan tidak dapat dibaca:', error);
+                return [];
+            }
+        }
+
+        function parseMoney(value) {
+            const digits = String(value || '').replace(/[^0-9]/g, '');
+            return digits ? Number(digits) : 0;
+        }
+
+        function orderDate(order) {
+            if (order.dibuatPada) {
+                const created = new Date(order.dibuatPada);
+                if (!Number.isNaN(created.getTime())) return created;
+            }
+            if (order.tanggal) {
+                const visit = new Date(`${order.tanggal}T12:00:00`);
+                if (!Number.isNaN(visit.getTime())) return visit;
+            }
+            return null;
+        }
+
+        function formatRupiah(value) {
+            return `Rp ${moneyFormatter.format(value || 0)}`;
+        }
+
+        function checkAdminLogin(event) {
+            event.preventDefault();
+            const password = document.getElementById('adminPassword').value;
+            if (password !== 'neosantra123') {
+                document.getElementById('loginError').style.display = 'block';
+                return;
+            }
+            document.getElementById('loginError').style.display = 'none';
+            document.getElementById('adminLoginBox').style.display = 'none';
+            document.getElementById('adminDashboardContent').style.display = 'block';
+            document.getElementById('adminPassword').value = '';
+            document.getElementById('todayLabel').textContent = new Date().toLocaleDateString('id-ID', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+            loadOrdersToTable();
+        }
+
+        function loadOrdersToTable() {
+            const orders = readOrders();
+            const today = new Date();
+            const todaysOrders = orders.filter(order => {
+                const date = orderDate(order);
+                return date && date.toDateString() === today.toDateString();
+            });
+            const customers = new Set(orders.map(order => String(order.nama || '').trim()).filter(Boolean));
+            const processing = orders.filter(order => !/selesai|batal/i.test(order.status || '')).length;
+            document.getElementById('todayOrders').textContent = moneyFormatter.format(todaysOrders.length);
+            document.getElementById('todayRevenue').textContent = formatRupiah(todaysOrders.reduce((sum, order) => sum + parseMoney(order.total), 0));
+            document.getElementById('customerCount').textContent = moneyFormatter.format(customers.size);
+            document.getElementById('processingOrders').textContent = moneyFormatter.format(processing);
+
+            renderOrdersTable(orders);
+            renderRecentOrders(orders.slice(0, 5));
+            renderCustomers(orders);
+            renderFavorites(orders);
+            renderChart(orders);
+            const reservations = orders.filter(order => order.tanggal || order.jam).length;
+            document.getElementById('reservationSummary').textContent = reservations
+                ? `${reservations} reservasi tercatat dari data pesanan. Rincian dapat dilihat pada daftar pesanan.`
+                : 'Belum ada data reservasi.';
+        }
+
+        function renderOrdersTable(orders) {
+            const body = document.getElementById('adminOrderTable');
+            body.replaceChildren();
+            if (!orders.length) {
+                const row = document.createElement('tr');
+                const cell = document.createElement('td');
+                cell.colSpan = 10;
+                cell.className = 'empty';
+                cell.textContent = 'Belum ada pesanan masuk.';
+                row.appendChild(cell);
+                body.appendChild(row);
+                return;
+            }
+            orders.forEach(order => {
+                const row = document.createElement('tr');
+                const values = [order.id, order.nama, order.cabang, order.menu, order.total, order.metode, order.tamu ? `${order.tamu} orang` : '-', [order.tanggal, order.jam].filter(Boolean).join(' / '), order.catatan];
+                const labels = ['ID Pesanan', 'Nama', 'Cabang', 'Menu', 'Total', 'Pembayaran', 'Tamu', 'Tanggal / Jam', 'Catatan'];
+                values.forEach((value, index) => {
+                    const cell = document.createElement('td');
+                    cell.dataset.label = labels[index];
+                    cell.textContent = value || '-';
+                    row.appendChild(cell);
+                });
+                const statusCell = document.createElement('td');
+                statusCell.dataset.label = 'Status';
+                const badge = document.createElement('span');
+                badge.className = `status ${statusClass(order.status)}`;
+                badge.textContent = order.status || 'Diproses';
+                statusCell.appendChild(badge);
+                row.appendChild(statusCell);
+                body.appendChild(row);
+            });
+        }
+
+        function statusClass(status) {
+            const value = String(status || '').toLowerCase();
+            if (value.includes('selesai')) return 'selesai';
+            if (value.includes('menunggu')) return 'menunggu';
+            return '';
+        }
+
+        function renderRecentOrders(orders) {
+            const list = document.getElementById('recentOrders');
+            list.replaceChildren();
+            if (!orders.length) {
+                list.innerHTML = '<p class="empty">Belum ada pesanan masuk.</p>';
+                return;
+            }
+            orders.forEach(order => {
+                const item = document.createElement('div');
+                item.className = 'order-item';
+                const icon = document.createElement('div');
+                icon.className = 'order-icon';
+                icon.textContent = '▤';
+                const details = document.createElement('div');
+                const name = document.createElement('div');
+                name.className = 'order-name';
+                name.textContent = `${order.id || 'Pesanan'} · ${order.nama || 'Pelanggan'}`;
+                const meta = document.createElement('div');
+                meta.className = 'order-meta';
+                meta.textContent = [order.jam, order.cabang].filter(Boolean).join(' · ') || order.menu || 'Detail pesanan';
+                details.append(name, meta);
+                const status = document.createElement('span');
+                status.className = `status ${statusClass(order.status)}`;
+                status.textContent = order.status || 'Diproses';
+                item.append(icon, details, status);
+                list.appendChild(item);
+            });
+        }
+
+        function renderCustomers(orders) {
+            const counts = new Map();
+            orders.forEach(order => {
+                const name = String(order.nama || '').trim();
+                if (name) counts.set(name, (counts.get(name) || 0) + 1);
+            });
+            const body = document.getElementById('customerTable');
+            body.replaceChildren();
+            const customers = [...counts.entries()].sort((a, b) => b[1] - a[1]).slice(0, 10);
+            if (!customers.length) {
+                const row = document.createElement('tr');
+                const cell = document.createElement('td');
+                cell.colSpan = 2;
+                cell.className = 'empty';
+                cell.textContent = 'Belum ada data pelanggan.';
+                row.appendChild(cell);
+                body.appendChild(row);
+                return;
+            }
+            customers.forEach(([name, count]) => {
+                const row = document.createElement('tr');
+                const nameCell = document.createElement('td');
+                nameCell.textContent = name;
+                const countCell = document.createElement('td');
+                countCell.textContent = `${count} pesanan`;
+                row.append(nameCell, countCell);
+                body.appendChild(row);
+            });
+        }
+
+        function renderFavorites(orders) {
+            const counts = new Map();
+            orders.forEach(order => {
+                String(order.menu || '').split(/,\s*/).forEach(entry => {
+                    const match = entry.match(/^(.*?)\s*\((\d+)x\)$/i);
+                    const name = (match ? match[1] : entry).trim();
+                    if (!name) return;
+                    const quantity = match ? Number(match[2]) : 1;
+                    counts.set(name, (counts.get(name) || 0) + quantity);
+                });
+            });
+            const favorites = [...counts.entries()].sort((a, b) => b[1] - a[1]).slice(0, 4);
+            const container = document.getElementById('favoriteMenus');
+            container.replaceChildren();
+            if (!favorites.length) {
+                const empty = document.createElement('p');
+                empty.className = 'empty';
+                empty.textContent = 'Menu favorit tampil setelah pesanan tercatat.';
+                container.appendChild(empty);
+                return;
+            }
+            favorites.forEach(([name, count]) => {
+                const card = document.createElement('div');
+                card.className = 'favorite';
+                const icon = document.createElement('div');
+                icon.className = 'favorite-icon';
+                icon.textContent = '🍽️';
+                const title = document.createElement('div');
+                title.className = 'favorite-name';
+                title.textContent = name;
+                const quantity = document.createElement('div');
+                quantity.className = 'favorite-count';
+                quantity.textContent = `${count} terjual`;
+                card.append(icon, title, quantity);
+                container.appendChild(card);
+            });
+        }
+
+        function renderChart(orders) {
+            const canvas = document.getElementById('salesChart');
+            const context = canvas.getContext('2d');
+            const rect = canvas.getBoundingClientRect();
+            const scale = window.devicePixelRatio || 1;
+            canvas.width = Math.max(1, rect.width * scale);
+            canvas.height = Math.max(1, rect.height * scale);
+            context.setTransform(scale, 0, 0, scale, 0, 0);
+            const width = rect.width;
+            const height = rect.height;
+            context.clearRect(0, 0, width, height);
+            const days = [];
+            const now = new Date();
+            for (let offset = 6; offset >= 0; offset--) {
+                const day = new Date(now);
+                day.setHours(0, 0, 0, 0);
+                day.setDate(day.getDate() - offset);
+                const key = day.toDateString();
+                const total = orders.reduce((sum, order) => {
+                    const date = orderDate(order);
+                    return sum + (date && date.toDateString() === key ? parseMoney(order.total) : 0);
+                }, 0);
+                days.push({ date: day, total });
+            }
+            const hasData = days.some(day => day.total > 0);
+            document.getElementById('chartEmpty').style.display = hasData ? 'none' : 'grid';
+            const left = 42, right = 12, top = 14, bottom = 28;
+            const plotWidth = width - left - right;
+            const plotHeight = height - top - bottom;
+            const max = Math.max(1, ...days.map(day => day.total)) * 1.15;
+            context.font = '11px Segoe UI, Arial';
+            context.textBaseline = 'middle';
+            for (let line = 0; line < 4; line++) {
+                const y = top + plotHeight * line / 3;
+                context.strokeStyle = '#eeefe9';
+                context.beginPath(); context.moveTo(left, y); context.lineTo(width - right, y); context.stroke();
+                context.fillStyle = '#858a82';
+                const label = moneyFormatter.format(Math.round(max * (3 - line) / 3 / 1000000)) + ' jt';
+                context.fillText(label, 2, y);
+            }
+            const points = days.map((day, index) => ({
+                x: left + (plotWidth * index / 6),
+                y: top + plotHeight - (day.total / max * plotHeight),
+                day
+            }));
+            if (hasData) {
+                const gradient = context.createLinearGradient(0, top, 0, top + plotHeight);
+                gradient.addColorStop(0, '#3b895344'); gradient.addColorStop(1, '#3b895305');
+                context.beginPath();
+                points.forEach((point, index) => index ? context.lineTo(point.x, point.y) : context.moveTo(point.x, point.y));
+                context.lineTo(points[6].x, top + plotHeight); context.lineTo(points[0].x, top + plotHeight); context.closePath();
+                context.fillStyle = gradient; context.fill();
+                context.beginPath();
+                points.forEach((point, index) => index ? context.lineTo(point.x, point.y) : context.moveTo(point.x, point.y));
+                context.strokeStyle = '#2f764b'; context.lineWidth = 3; context.stroke();
+                points.forEach(point => { context.beginPath(); context.arc(point.x, point.y, 4, 0, Math.PI * 2); context.fillStyle = '#2f764b'; context.fill(); context.strokeStyle = '#fff'; context.lineWidth = 2; context.stroke(); });
+            }
+            context.textAlign = 'center'; context.textBaseline = 'alphabetic'; context.fillStyle = '#555b54';
+            points.forEach(point => context.fillText(point.day.date.toLocaleDateString('id-ID', { weekday: 'short' }), point.x, height - 5));
+        }
+
+        function exportOrders() {
+            const orders = readOrders();
+            if (!orders.length) { alert('Belum ada data pesanan untuk diunduh.'); return; }
+            const columns = ['ID Pesanan', 'Nama', 'Cabang', 'Menu', 'Total', 'Metode Pembayaran', 'Tamu', 'Tanggal', 'Jam', 'Catatan', 'Status'];
+            const rows = orders.map(order => [order.id, order.nama, order.cabang, order.menu, order.total, order.metode, order.tamu, order.tanggal, order.jam, order.catatan, order.status]);
+            const csv = [columns, ...rows].map(row => row.map(value => `"${String(value || '').replace(/"/g, '""')}"`).join(',')).join('\r\n');
+            const link = document.createElement('a');
+            link.href = URL.createObjectURL(new Blob(['\ufeff' + csv], { type: 'text/csv;charset=utf-8' }));
+            link.download = 'laporan-pesanan-neosantara.csv';
+            link.click();
+            URL.revokeObjectURL(link.href);
+        }
+
+        function logoutAdmin() {
+            document.getElementById('adminDashboardContent').style.display = 'none';
+            document.getElementById('adminLoginBox').style.display = 'grid';
+        }
+
+        function toggleSidebar() { document.getElementById('sidebar').classList.toggle('open'); }
+        document.querySelectorAll('.nav-link').forEach(link => link.addEventListener('click', () => {
+            document.querySelectorAll('.nav-link').forEach(item => item.classList.remove('active'));
+            link.classList.add('active');
+            if (window.innerWidth <= 650) document.getElementById('sidebar').classList.remove('open');
+        }));
+        window.addEventListener('storage', event => {
+            if ((event.key === 'neosantaraOrders' || event.key === null) && document.getElementById('adminDashboardContent').style.display === 'block') loadOrdersToTable();
+        });
+        window.addEventListener('resize', () => {
+            if (document.getElementById('adminDashboardContent').style.display === 'block') renderChart(readOrders());
+        });
+    </script>
+</body>
+</html>
